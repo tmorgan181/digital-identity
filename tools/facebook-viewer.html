@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facebook Data Viewer — Digital Identity</title>
+<script>(function(){try{var t=localStorage.getItem('di_theme_v1');var m=localStorage.getItem('di_mode_v1');var fx=localStorage.getItem('di_effects_v1');if(t)document.documentElement.setAttribute('data-theme',t);if(m)document.documentElement.setAttribute('data-mode',m);if(fx)document.documentElement.setAttribute('data-effects',fx);}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  /* Palette, fonts, and the settings widget all come from the shared
+     stylesheet above, so this tool follows whichever theme the rest of
+     the course is set to. Everything below is layout specific to this tool. */
+
+  * { box-sizing: border-box; }
+
+  body { font-size: 14px; }
+
+  /* IMPORT SCREEN */
+  #import-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px;
+    gap: 32px;
+  }
+
+  .import-back {
+    position: fixed;
+    top: 20px;
+    left: 24px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .import-header { text-align: center; }
+  .import-header h1 {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .import-header p {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    max-width: 480px;
+  }
+  .import-header span { color: var(--muted); }
+
+  .drop-zone {
+    width: 100%;
+    max-width: 520px;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    padding: 48px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(var(--accent-rgb),0.04);
+  }
+  .drop-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  }
+  .drop-zone-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .drop-zone h2 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .drop-zone p { color: var(--muted); font-size: 13px; }
+  .drop-zone .accent { color: var(--accent); }
+
+  .instructions {
+    max-width: 520px;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+  }
+  .instructions h3 {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .instructions ol { padding-left: 20px; }
+  .instructions li { margin-bottom: 8px; color: var(--text); }
+  .instructions code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--surface2);
+    padding: 2px 6px;
+    border-radius: 2px;
+    color: var(--accent);
+  }
+
+  /* DASHBOARD */
+  #dashboard { display: none; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    height: 52px;
+  }
+  .topbar-brand {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .topbar-crumb {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    padding: 6px 14px;
+    border-radius: 3px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--muted);
+    border: none;
+    background: none;
+    transition: color 0.15s, background 0.15s;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface); }
+  .nav-tab.active { color: var(--accent); background: rgba(var(--accent-rgb),0.08); }
+
+  .main { padding: 32px; max-width: 1200px; margin: 0 auto; }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* CARDS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 24px;
+  }
+  .card-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .card-value {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .card-sub { font-size: 12px; color: var(--muted); }
+  .card-danger .card-value { color: var(--danger); }
+  .card-warn .card-value { color: var(--warn); }
+  .card-safe .card-value { color: var(--safe); }
+
+  /* SECTION HEADERS */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 16px;
+    margin-top: 32px;
+  }
+  .section-header:first-child { margin-top: 0; }
+  .section-title { font-size: 16px; font-weight: 600; }
+  .section-sub { font-size: 12px; color: var(--muted); }
+
+  /* PROFILE CARD */
+  .profile-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px 32px;
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+  .profile-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .profile-info h2 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .profile-meta { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 12px; }
+  .profile-meta-item { }
+  .profile-meta-item .label { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
+  .profile-meta-item .value { font-size: 14px; font-family: var(--font-mono); color: var(--text); }
+
+  /* RISK TAGS */
+  .tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+  }
+  .tag-danger { background: rgba(var(--danger-rgb),0.15); color: var(--danger); border: 1px solid rgba(var(--danger-rgb),0.3); }
+  .tag-warn { background: rgba(200,150,50,0.12); color: var(--warn); border: 1px solid rgba(200,150,50,0.3); }
+  .tag-safe { background: rgba(var(--safe-rgb),0.1); color: var(--safe); border: 1px solid rgba(var(--safe-rgb),0.25); }
+
+  /* ADVERTISER CHART */
+  .chart-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chart-title span { font-size: 11px; color: var(--muted); font-weight: 400; }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .bar-label {
+    width: 140px;
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bar-track {
+    flex: 1;
+    height: 22px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--bg);
+    transition: width 0.6s ease;
+    min-width: 32px;
+  }
+  .bar-count { width: 36px; flex-shrink: 0; font-family: var(--font-mono); font-size: 12px; color: var(--text); }
+
+  /* ADVERTISER LIST */
+  .adv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .adv-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 8px 12px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .adv-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  /* LOCATION */
+  .location-display {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .coords {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .location-meta { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  .map-placeholder {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .map-link {
+    display: inline-block;
+    padding: 10px 20px;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 2px;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+  }
+  .map-link:hover { opacity: 0.85; }
+
+  /* SECURITY */
+  .security-event {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 14px 18px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .event-icon { font-size: 18px; flex-shrink: 0; }
+  .event-body { flex: 1; }
+  .event-type { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  .event-meta { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+  .event-date { font-size: 11px; color: var(--dim); flex-shrink: 0; text-align: right; }
+
+  /* TARGETING */
+  .targeting-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .targeting-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--warn);
+    border-radius: 3px;
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+
+  /* TIMELINE */
+  .timeline { margin-bottom: 16px; }
+  .timeline-item {
+    display: flex;
+    gap: 16px;
+    padding-bottom: 20px;
+    position: relative;
+  }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 20px;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+  .timeline-item:last-child::before { display: none; }
+  .timeline-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .timeline-dot.accent { border-color: var(--accent); background: rgba(var(--accent-rgb),0.15); }
+  .timeline-content { flex: 1; }
+  .timeline-date { font-size: 11px; color: var(--dim); font-family: var(--font-mono); margin-bottom: 2px; }
+  .timeline-event { font-size: 13px; }
+
+  /* DEVICE */
+  .device-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 14px 18px;
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .device-name { font-size: 13px; color: var(--text); font-weight: 600; margin-bottom: 6px; }
+
+  /* EMPTY STATE */
+  .empty { color: var(--muted); font-size: 13px; padding: 24px 0; }
+
+  /* LOADING */
+  #loading {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<script>window.SITE_ROOT = '../';</script>
+
+<div id="loading">PARSING DATA...</div>
+
+<a href="../modules/03-identity.html" class="import-back">← Back to Module 3: Identity Online</a>
+
+<!-- IMPORT SCREEN -->
+<div id="import-screen">
+  <div class="import-header">
+    <h1>Digital Identity Viewer</h1>
+    <p>See exactly what Facebook knows about you. <span>No data leaves your device.</span></p>
+  </div>
+
+  <div class="drop-zone" id="drop-zone">
+    <input type="file" id="file-input" multiple accept=".html,.htm" webkitdirectory>
+    <span class="drop-zone-icon">📁</span>
+    <h2>Select your Facebook export folder</h2>
+    <p>Click to browse, or drag and drop the export folder<br><span class="accent">All processing happens locally in your browser</span></p>
+  </div>
+
+  <div class="instructions">
+    <h3>How to get your Facebook data</h3>
+    <ol>
+      <li>Go to Facebook → <strong>Settings → Your Facebook Information</strong></li>
+      <li>Click <strong>Download Your Information</strong></li>
+      <li>Select format: <code>HTML</code>, date range: <code>All time</code></li>
+      <li>Request the download and wait for the email</li>
+      <li>Unzip the folder and select it above</li>
+    </ol>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="topbar">
+    <a href="../index.html" class="topbar-brand">Digital Identity</a>
+    <span class="topbar-crumb">/ Facebook Viewer</span>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPanel('profile')">Profile</button>
+      <button class="nav-tab" onclick="showPanel('advertisers')">Advertisers</button>
+      <button class="nav-tab" onclick="showPanel('targeting')">Targeting</button>
+      <button class="nav-tab" onclick="showPanel('location')">Location</button>
+      <button class="nav-tab" onclick="showPanel('security')">Security</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- PROFILE PANEL -->
+    <div id="panel-profile" class="panel active">
+      <div id="profile-card-container"></div>
+      <div class="grid-3" id="stats-grid"></div>
+      <div class="section-header">
+        <div class="section-title">Account Timeline</div>
+        <div class="section-sub">Key events in your account history</div>
+      </div>
+      <div class="timeline" id="timeline-container"></div>
+      <div class="section-header">
+        <div class="section-title">Known Devices</div>
+        <div class="section-sub">Devices Facebook has fingerprinted</div>
+      </div>
+      <div id="devices-container"></div>
+    </div>
+
+    <!-- ADVERTISERS PANEL -->
+    <div id="panel-advertisers" class="panel">
+      <div class="section-header">
+        <div class="section-title">Advertisers Using Your Data</div>
+        <div class="section-sub">Companies that have uploaded lists matching your profile or tracked your interactions</div>
+      </div>
+      <div class="chart-container" id="category-chart"></div>
+      <div class="section-header">
+        <div class="section-title">Full Advertiser List</div>
+        <div class="section-sub" id="adv-count-label"></div>
+      </div>
+      <div class="adv-grid" id="adv-grid"></div>
+    </div>
+
+    <!-- TARGETING PANEL -->
+    <div id="panel-targeting" class="panel">
+      <div class="section-header">
+        <div class="section-title">How They Categorize You</div>
+        <div class="section-sub">Targeting categories Facebook inferred from your behavior and data</div>
+      </div>
+      <div class="targeting-grid" id="targeting-grid"></div>
+
+      <div class="section-header">
+        <div class="section-title">Inference Analysis</div>
+        <div class="section-sub">What these categories reveal about their model of you</div>
+      </div>
+      <div id="inference-analysis"></div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-label">Why this belongs in Identity Online</div>
+        <div style="margin-top:8px;font-size:13px;color:var(--muted);line-height:1.7;">
+          Module 3 draws a line between the identity you build and the identity that gets built for you.
+          Everything on this tab is the second kind — an identity assembled from your behavior, without your input,
+          then sold to whoever wants to reach someone who looks like you.
+        </div>
+      </div>
+    </div>
+
+    <!-- LOCATION PANEL -->
+    <div id="panel-location" class="panel">
+      <div class="section-header">
+        <div class="section-title">Your Location Data</div>
+        <div class="section-sub">Precise coordinates sampled while you use Facebook</div>
+      </div>
+      <div id="location-container"></div>
+    </div>
+
+    <!-- SECURITY PANEL -->
+    <div id="panel-security" class="panel">
+      <div class="section-header">
+        <div class="section-title">Security & Login Events</div>
+        <div class="section-sub">Every login, password change, and checkpoint in your account history</div>
+      </div>
+      <div id="security-container"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="../assets/course.js?v=3"></script>
+<script>
+// ─── STATE ───────────────────────────────────────────────────
+const data = {
+  profile: {},
+  advertisers: [],
+  advertisersInteracted: [],
+  targeting: [],
+  locations: [],
+  security: [],
+  devices: [],
+  timeline: []
+};
+
+// ─── FILE HANDLING ───────────────────────────────────────────
+document.getElementById('file-input').addEventListener('change', handleFiles);
+
+const dropZone = document.getElementById('drop-zone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  handleFiles({ target: { files: e.dataTransfer.files } });
+});
+
+async function handleFiles(e) {
+  const files = Array.from(e.target.files);
+  if (!files.length) return;
+
+  document.getElementById('loading').style.display = 'flex';
+
+  const fileMap = {};
+  for (const f of files) {
+    const name = f.name.toLowerCase();
+    const path = f.webkitRelativePath || f.name;
+    fileMap[path] = f;
+    fileMap[name] = f; // fallback
+  }
+
+  await Promise.all([
+    parseFile(fileMap, 'advertisers_using_your_activity_or_information.html', parseAdvertisers),
+    parseFile(fileMap, 'other_categories_used_to_reach_you.html', parseTargeting),
+    parseFile(fileMap, 'your_sampled_locations.html', parseLocations),
+    parseFile(fileMap, 'ip_address_activity.html', parseSecurity),
+    parseFile(fileMap, 'recognized_devices.html', parseDevices),
+    parseFile(fileMap, 'primary_location.html', parsePrimaryLocation),
+    parseFile(fileMap, 'last_location.html', parseLastLocation),
+  ]);
+
+  buildDashboard();
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('import-screen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+}
+
+async function parseFile(fileMap, filename, parser) {
+  // try to find by filename anywhere in the map
+  let file = null;
+  for (const [key, f] of Object.entries(fileMap)) {
+    if (key.endsWith(filename) || key.endsWith(filename.replace('.html', ''))) {
+      file = f; break;
+    }
+  }
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const doc = new DOMParser().parseFromString(text, 'text/html');
+    parser(doc);
+  } catch(e) { console.warn('parse error', filename, e); }
+}
+
+// ─── PARSERS ─────────────────────────────────────────────────
+
+function parseAdvertisers(doc) {
+  const sections = doc.querySelectorAll('section');
+  const items = new Set();
+  sections.forEach(s => {
+    const text = s.textContent.trim();
+    if (text && text.length > 0 && text.length < 120) items.add(text);
+  });
+
+  // also get from td content
+  doc.querySelectorAll('td._a6_r, ._2pi8._2pic._a6-p').forEach(el => {
+    const t = el.textContent.trim();
+    if (t && t.length < 100 && t.length > 1) items.add(t);
+  });
+
+  const all = Array.from(items).filter(i =>
+    !i.includes('Generated by') &&
+    !i.includes('A list uploaded') &&
+    !i.includes('Interactions you may') &&
+    i.length > 1
+  );
+
+  data.advertisers = [...new Set(all)];
+}
+
+function parseTargeting(doc) {
+  const items = new Set();
+  doc.querySelectorAll('._2pi8._2pic._a6-p, section._a6-g div').forEach(el => {
+    const t = el.textContent.trim();
+    if (t && t.length > 2 && t.length < 100) items.add(t);
+  });
+  data.targeting = Array.from(items).filter(i =>
+    !i.includes('Generated') && !i.includes('Other categories')
+  );
+}
+
+function parseLocations(doc) {
+  const rows = doc.querySelectorAll('tr');
+  const loc = {};
+  rows.forEach(row => {
+    const tds = row.querySelectorAll('td');
+    if (tds.length >= 2) {
+      const key = tds[0].textContent.trim();
+      const val = tds[1].textContent.trim();
+      if (key === 'Location') loc.name = val;
+      if (key === 'Last updated time') loc.time = val;
+      if (key === 'Zip code') loc.zip = val;
+    }
+  });
+
+  // also look for raw coordinates
+  doc.querySelectorAll('._a6-p').forEach(el => {
+    const t = el.textContent.trim();
+    if (t.match(/\([\d\.\-]+,\s*[\d\.\-]+\)/)) loc.coords = t;
+  });
+
+  const footer = doc.querySelector('footer._a6-o ._a72d');
+  if (footer) loc.footer = footer.textContent.trim();
+
+  if (Object.keys(loc).length) data.locations.push(loc);
+}
+
+function parseLastLocation(doc) {
+  const main = doc.querySelector('main ._a6-p');
+  if (main) {
+    const t = main.textContent.trim();
+    const match = t.match(/([\d\.\-]+),\s*([\d\.\-]+)/);
+    if (match) {
+      const existing = data.locations[0] || {};
+      existing.lat = parseFloat(match[1]);
+      existing.lng = parseFloat(match[2]);
+      if (!data.locations[0]) data.locations.push(existing);
+      else data.locations[0] = { ...existing };
+    }
+  }
+  const footer = doc.querySelector('footer._a6-o ._a72d, ._a6-o ._a72d');
+  if (footer && data.locations[0]) {
+    data.locations[0].lastTime = footer.textContent.trim();
+  }
+}
+
+function parsePrimaryLocation(doc) {
+  const rows = doc.querySelectorAll('tr');
+  const loc = {};
+  rows.forEach(row => {
+    const tds = row.querySelectorAll('td');
+    if (tds.length >= 2) {
+      const key = tds[0].textContent.trim();
+      const val = tds[1].textContent.trim();
+      if (key === 'City') loc.city = val;
+      if (key === 'Region') loc.region = val;
+      if (key === 'Country') loc.country = val;
+    }
+  });
+  // zip from separate row
+  const zipRow = Array.from(rows).find(r => r.textContent.includes('Zip code'));
+  if (zipRow) {
+    const tds = zipRow.querySelectorAll('td');
+    if (tds[1]) loc.zip = tds[1].textContent.trim();
+  }
+  data.profile.primaryLocation = loc;
+}
+
+function parseSecurity(doc) {
+  const sections = doc.querySelectorAll('section._a6-g');
+  sections.forEach(section => {
+    const h2 = section.querySelector('h2');
+    const footer = section.querySelector('footer ._a72d');
+    const rows = section.querySelectorAll('tr');
+    const ev = {
+      type: h2 ? h2.textContent.trim() : 'Event',
+      date: footer ? footer.textContent.trim() : '',
+      ip: '',
+      browser: ''
+    };
+    rows.forEach(r => {
+      const tds = r.querySelectorAll('td');
+      if (tds.length >= 2) {
+        if (tds[0].textContent.includes('IP')) ev.ip = tds[1].textContent.trim();
+        if (tds[0].textContent.includes('Browser')) ev.browser = tds[1].textContent.trim().substring(0, 80);
+      }
+    });
+    if (ev.type !== 'Event' || ev.date) data.security.push(ev);
+  });
+}
+
+function parseDevices(doc) {
+  const sections = doc.querySelectorAll('section._a6-g');
+  sections.forEach(section => {
+    const h2 = section.querySelector('h2');
+    const rows = section.querySelectorAll('tr');
+    const dev = { name: h2 ? h2.textContent.trim() : 'Device', created: '', ip: '', browser: '' };
+    rows.forEach(r => {
+      const tds = r.querySelectorAll('td');
+      if (tds.length >= 2) {
+        if (tds[0].textContent.includes('Created')) dev.created = tds[1].textContent.trim();
+        if (tds[0].textContent.includes('IP')) dev.ip = tds[1].textContent.trim();
+        if (tds[0].textContent.includes('Browser')) dev.browser = tds[1].textContent.trim().substring(0, 100);
+      }
+    });
+    if (dev.name) data.devices.push(dev);
+  });
+}
+
+// ─── CATEGORIZE ADVERTISERS ──────────────────────────────────
+const CATEGORIES = {
+  'Dating': ['hinge','tinder','bumble','jigsaw dating','match','okcupid','hily','plenty'],
+  'Banking / Finance': ['chase','bank','venmo','paypal','capital one','wells fargo','discover','amex','regions','synchrony','visa','robinhood','cash app','stripe'],
+  'Gaming': ['blizzard','call of duty','bethesda','ea ','electronic arts','ubisoft','take-two','bungie','activision','loot studios'],
+  'Music / Events': ['spotify','live nation','ticketmaster','bandsintown','goldenvoice','insomniac','aeg presents','soundcloud','iheartradio'],
+  'Tech / AI': ['anthropic','openai','perplexity','microsoft','google','adobe','linkedin','github','canva','grammarly','notion','slack'],
+  'Job Search': ['indeed','ziprecruiter','upwork','linkedin','glassdoor'],
+  'Food / Delivery': ['doordash','grubhub','uber eats','instacart','mcdonald','chipotle','shake shack'],
+  'Retail': ['amazon','walmart','target','best buy','home depot','lowe','etsy','depop'],
+  'Data Brokers': ['acxiom','epsilon','oracle data','liveramp','neustar','experian','transunion','nielsen','eyeota','zeotap','lotame','datonics'],
+  'Political': ['democrats','pete buttigieg','doug for alabama','common sense pac','dspoliti','change research','p2 public affairs'],
+  'Other': []
+};
+
+function categorizeAdvertisers(list) {
+  const counts = {};
+  for (const cat of Object.keys(CATEGORIES)) counts[cat] = [];
+
+  for (const adv of list) {
+    const lower = adv.toLowerCase();
+    let matched = false;
+    for (const [cat, keywords] of Object.entries(CATEGORIES)) {
+      if (cat === 'Other') continue;
+      if (keywords.some(k => lower.includes(k))) {
+        counts[cat].push(adv);
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) counts['Other'].push(adv);
+  }
+  return counts;
+}
+
+// ─── BUILD DASHBOARD ─────────────────────────────────────────
+function buildDashboard() {
+  buildProfile();
+  buildAdvertisers();
+  buildTargeting();
+  buildLocation();
+  buildSecurity();
+}
+
+function buildProfile() {
+  const pl = data.profile.primaryLocation || {};
+  const loc = [pl.city, pl.region, pl.country].filter(Boolean).join(', ') || 'Unknown';
+
+  document.getElementById('profile-card-container').innerHTML = `
+    <div class="profile-card">
+      <div class="profile-avatar">👤</div>
+      <div class="profile-info">
+        <h2>Facebook Account</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+          <span class="tag tag-warn">Data Export</span>
+          <span class="tag tag-danger">${data.advertisers.length} advertisers</span>
+          <span class="tag tag-warn">${data.targeting.length} targeting categories</span>
+          <span class="tag tag-${data.locations.length ? 'danger' : 'safe'}">${data.locations.length ? 'Location tracked' : 'No location found'}</span>
+        </div>
+        <div class="profile-meta">
+          <div class="profile-meta-item">
+            <div class="label">Primary Location</div>
+            <div class="value">${loc}</div>
+          </div>
+          ${pl.zip ? `<div class="profile-meta-item"><div class="label">Zip Code</div><div class="value">${pl.zip}</div></div>` : ''}
+          <div class="profile-meta-item">
+            <div class="label">Security Events</div>
+            <div class="value">${data.security.length} logged</div>
+          </div>
+          <div class="profile-meta-item">
+            <div class="label">Devices</div>
+            <div class="value">${data.devices.length} fingerprinted</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  const cats = categorizeAdvertisers(data.advertisers);
+  const brokers = (cats['Data Brokers'] || []).length;
+  const dating = (cats['Dating'] || []).length;
+  const banking = (cats['Banking / Finance'] || []).length;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="card card-danger">
+      <div class="card-label">Total Advertisers</div>
+      <div class="card-value">${data.advertisers.length}</div>
+      <div class="card-sub">companies with your data</div>
+    </div>
+    <div class="card card-warn">
+      <div class="card-label">Data Brokers</div>
+      <div class="card-value">${brokers}</div>
+      <div class="card-sub">reselling your profile</div>
+    </div>
+    <div class="card card-warn">
+      <div class="card-label">Targeting Categories</div>
+      <div class="card-value">${data.targeting.length}</div>
+      <div class="card-sub">inferred about you</div>
+    </div>`;
+
+  // Timeline from security events
+  const timelineEvents = [...data.security].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const tlEl = document.getElementById('timeline-container');
+  if (timelineEvents.length) {
+    tlEl.innerHTML = timelineEvents.map((ev, i) => `
+      <div class="timeline-item">
+        <div class="timeline-dot ${i === 0 || i === timelineEvents.length - 1 ? 'accent' : ''}"></div>
+        <div class="timeline-content">
+          <div class="timeline-date">${ev.date}</div>
+          <div class="timeline-event">${ev.type}${ev.ip ? ` — <code style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">${ev.ip}</code>` : ''}</div>
+        </div>
+      </div>`).join('');
+  } else {
+    tlEl.innerHTML = '<div class="empty">No security events found in export</div>';
+  }
+
+  // Devices
+  const devEl = document.getElementById('devices-container');
+  if (data.devices.length) {
+    devEl.innerHTML = data.devices.map(d => `
+      <div class="device-card">
+        <div class="device-name">${d.name}</div>
+        ${d.created ? `<div>First seen: ${d.created}</div>` : ''}
+        ${d.ip ? `<div>IP: ${d.ip}</div>` : ''}
+        ${d.browser ? `<div style="margin-top:4px;word-break:break-all;">${d.browser}</div>` : ''}
+      </div>`).join('');
+  } else {
+    devEl.innerHTML = '<div class="empty">No device data found</div>';
+  }
+}
+
+function buildAdvertisers() {
+  const cats = categorizeAdvertisers(data.advertisers);
+  const sorted = Object.entries(cats)
+    .filter(([,v]) => v.length > 0)
+    .sort((a, b) => b[1].length - a[1].length);
+
+  const max = sorted[0]?.[1].length || 1;
+
+  const COLORS = {
+    'Dating': '#ff6b9d',
+    'Banking / Finance': '#ff4444',
+    'Gaming': '#00d4aa',
+    'Music / Events': '#c8ff00',
+    'Tech / AI': '#4d9eff',
+    'Job Search': '#ff9500',
+    'Food / Delivery': '#ff7043',
+    'Retail': '#ab47bc',
+    'Data Brokers': '#ff1744',
+    'Political': '#ff6d00',
+    'Other': '#555'
+  };
+
+  document.getElementById('category-chart').innerHTML = `
+    <div class="chart-title">Advertisers by Category <span>${data.advertisers.length} total</span></div>
+    ${sorted.map(([cat, items]) => `
+      <div class="bar-row">
+        <div class="bar-label">${cat}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${Math.max((items.length/max)*100,4)}%;background:${COLORS[cat]||'#555'}">
+            ${items.length > 2 ? items.length : ''}
+          </div>
+        </div>
+        <div class="bar-count">${items.length}</div>
+      </div>`).join('')}`;
+
+  document.getElementById('adv-count-label').textContent = `${data.advertisers.length} advertisers total`;
+
+  const RISK = (name) => {
+    const lower = name.toLowerCase();
+    if (['acxiom','epsilon','oracle','liveramp','neustar','experian','transunion','nielsen','eyeota','zeotap'].some(k => lower.includes(k))) return 'danger';
+    if (['hinge','tinder','bumble','dating','bank','chase','venmo'].some(k => lower.includes(k))) return 'warn';
+    return null;
+  };
+
+  document.getElementById('adv-grid').innerHTML = data.advertisers.map(a => {
+    const risk = RISK(a);
+    const color = risk === 'danger' ? 'var(--danger)' : risk === 'warn' ? 'var(--warn)' : 'var(--border)';
+    return `<div class="adv-item"><div class="adv-dot" style="background:${color}"></div>${a}</div>`;
+  }).join('');
+}
+
+function buildTargeting() {
+  const SENSITIVE = ['away from family','lonely','emotional','health','birthday','political','income','religion'];
+  document.getElementById('targeting-grid').innerHTML = data.targeting.map(t => {
+    const isSensitive = SENSITIVE.some(k => t.toLowerCase().includes(k));
+    return `<div class="targeting-item" style="border-left-color:${isSensitive ? 'var(--danger)' : 'var(--warn)'}">
+      ${t}
+      ${isSensitive ? '<span class="tag tag-danger" style="margin-left:6px;font-size:10px">sensitive</span>' : ''}
+    </div>`;
+  }).join('') || '<div class="empty">No targeting categories found</div>';
+
+  // Inference analysis
+  const cats = data.targeting.map(t => t.toLowerCase());
+  const inferences = [];
+  if (cats.some(c => c.includes('away from family') || c.includes('away from hometown'))) {
+    inferences.push({ label: 'Emotional state targeting', desc: '"Away from family" and "Away from hometown" are sold as segments to advertisers targeting loneliness, moving services, and connection apps.' });
+  }
+  if (cats.some(c => c.includes('birthday'))) {
+    inferences.push({ label: 'Social graph event tracking', desc: 'Facebook tracks your friends\' birthdays to sell you as a gift-buyer and to sell advertisers on reaching your friends through you.' });
+  }
+  if (cats.some(c => c.includes('frequent traveler'))) {
+    inferences.push({ label: 'Mobility profiling', desc: 'Travel frequency is inferred from location pings. This segment is sold to airlines, hotels, and insurance companies.' });
+  }
+  if (cats.some(c => c.includes('potential mobile') || c.includes('device change'))) {
+    inferences.push({ label: 'Purchase intent detection', desc: 'Facebook detects when you might be shopping for a new phone by watching your device fingerprint patterns.' });
+  }
+
+  document.getElementById('inference-analysis').innerHTML = inferences.length
+    ? inferences.map(inf => `
+      <div class="card" style="margin-bottom:10px;">
+        <div style="font-weight:600;margin-bottom:6px;">${inf.label}</div>
+        <div style="color:var(--muted);font-size:13px;">${inf.desc}</div>
+      </div>`).join('')
+    : '<div class="empty">Load targeting data to see analysis</div>';
+}
+
+function buildLocation() {
+  const container = document.getElementById('location-container');
+  if (!data.locations.length) {
+    container.innerHTML = '<div class="empty">No location data found in this export. Try including the "location" folder.</div>';
+    return;
+  }
+
+  const loc = data.locations[0];
+  const hasCoords = loc.lat && loc.lng;
+  const mapsUrl = hasCoords ? `https://www.google.com/maps?q=${loc.lat},${loc.lng}` : null;
+
+  container.innerHTML = `
+    <div class="location-display">
+      ${hasCoords ? `<div class="coords">${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)}</div>` : ''}
+      <div class="location-meta">
+        ${loc.name ? `Location: ${loc.name}` : ''}
+        ${loc.zip ? ` · Zip: ${loc.zip}` : ''}
+        ${loc.lastTime ? ` · Sampled: ${loc.lastTime}` : ''}
+        ${loc.time ? ` · ${loc.time}` : ''}
+      </div>
+      <div class="map-placeholder">
+        <div style="color:var(--muted);font-size:13px;">Precise coordinates recorded by Facebook</div>
+        ${mapsUrl ? `<a href="${mapsUrl}" target="_blank" class="map-link">→ OPEN IN GOOGLE MAPS</a>` : '<div style="color:var(--muted);font-size:12px;">No precise coordinates in this export file</div>'}
+        ${hasCoords ? `<div style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">±10 foot precision</div>` : ''}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Why this matters</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--muted);line-height:1.7;">
+        This coordinate was recorded while you had Facebook open on your phone. The precision is roughly 10 feet —
+        not a city, not a zip code. A dot. Combined with timestamps, this creates a movement history.
+        Combined with your social graph, it can be inferred where you sleep, work, worship, and receive medical care.
+      </div>
+    </div>`;
+}
+
+function buildSecurity() {
+  const container = document.getElementById('security-container');
+  if (!data.security.length) {
+    container.innerHTML = '<div class="empty">No security events found</div>';
+    return;
+  }
+
+  const ICONS = {
+    'Login': '🔐',
+    'Password Change': '🔑',
+    'Checkpoint': '⚠️',
+    'Email change': '✉️'
+  };
+
+  const sorted = [...data.security].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  container.innerHTML = sorted.map(ev => {
+    const icon = Object.entries(ICONS).find(([k]) => ev.type.includes(k))?.[1] || '📋';
+    return `
+      <div class="security-event">
+        <div class="event-icon">${icon}</div>
+        <div class="event-body">
+          <div class="event-type">${ev.type}</div>
+          <div class="event-meta">
+            ${ev.ip ? `IP: ${ev.ip}` : ''}
+            ${ev.browser ? ` · ${ev.browser.substring(0, 60)}...` : ''}
+          </div>
+        </div>
+        <div class="event-date">${ev.date}</div>
+      </div>`;
+  }).join('');
+}
+
+// ─── NAV ─────────────────────────────────────────────────────
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+</script>
+</body>
+</html>

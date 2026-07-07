@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Footprint Checker — Digital Identity</title>
+<script>(function(){try{var t=localStorage.getItem('di_theme_v1');var m=localStorage.getItem('di_mode_v1');var fx=localStorage.getItem('di_effects_v1');if(t)document.documentElement.setAttribute('data-theme',t);if(m)document.documentElement.setAttribute('data-mode',m);if(fx)document.documentElement.setAttribute('data-effects',fx);}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+</head>
+<body>
+
+<script>window.SITE_ROOT = '../';</script>
+
+<div class="tool-shell">
+  <a href="../modules/03-identity.html" class="tool-back">← Back to Module 3: Identity Online</a>
+
+  <div class="tool-eyebrow">Tool</div>
+  <h1 class="tool-title">Footprint Checker</h1>
+  <p class="tool-sub">Six searches, run on yourself, in order. Each one shows you a different piece of what's already public. Nothing here gets uploaded anywhere — you're just looking at what other people can already see.</p>
+
+  <div class="home-progress-bar" style="margin-top:20px;margin-bottom:40px;">
+    <div class="home-progress-track"><div class="home-progress-fill" id="fp-progress-fill" style="width:0%"></div></div>
+    <div class="home-progress-label" id="fp-progress-label">0 / 6 steps done</div>
+  </div>
+
+  <div class="checklist-item" data-check-id="fp-1">
+    <input type="checkbox" id="fp-check-1">
+    <div class="checklist-content">
+      <label for="fp-check-1" class="checklist-title"><span class="checklist-num">01</span>Google your own name</label>
+      <div class="checklist-body">
+        Open a private/incognito window so old searches don't skew the results. Search your full name in quotes — <code>"First Last"</code>. Read the first page like a stranger would.
+        <br><a href="https://www.google.com/search" target="_blank" rel="noopener">Open Google →</a>
+      </div>
+      <div class="reflection" data-reflection-id="fp-1">
+        <textarea placeholder="What's actually on the first page? Anything surprising, wrong, or uncomfortably accurate?"></textarea>
+        <div class="reflection-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="checklist-item" data-check-id="fp-2">
+    <input type="checkbox" id="fp-check-2">
+    <div class="checklist-content">
+      <label for="fp-check-2" class="checklist-title"><span class="checklist-num">02</span>Check the Images tab</label>
+      <div class="checklist-body">
+        Same search, click over to Images. This is usually the fastest way to find photos of you that you didn't post yourself — tagged by someone else, scraped by a site, or pulled from an account you forgot was public.
+      </div>
+      <div class="reflection" data-reflection-id="fp-2">
+        <textarea placeholder="Are these actually you? Any photo here you didn't expect to be public?"></textarea>
+        <div class="reflection-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="checklist-item" data-check-id="fp-3">
+    <input type="checkbox" id="fp-check-3">
+    <div class="checklist-content">
+      <label for="fp-check-3" class="checklist-title"><span class="checklist-num">03</span>Search a data broker site</label>
+      <div class="checklist-body">
+        Search your name on Whitepages or Spokeo. Don't pay for anything — just look at what's already visible for free. These sites scrape public records and sell the full profile to anyone who asks.
+        <br><a href="https://www.whitepages.com" target="_blank" rel="noopener">Whitepages →</a> &nbsp;·&nbsp; <a href="https://www.spokeo.com" target="_blank" rel="noopener">Spokeo →</a>
+      </div>
+      <div class="reflection" data-reflection-id="fp-3">
+        <textarea placeholder="What's visible for free — age, address, relatives? Who do you think buys the full report?"></textarea>
+        <div class="reflection-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="checklist-item" data-check-id="fp-4">
+    <input type="checkbox" id="fp-check-4">
+    <div class="checklist-content">
+      <label for="fp-check-4" class="checklist-title"><span class="checklist-num">04</span>Check your Facebook friends list privacy</label>
+      <div class="checklist-body">
+        On Facebook, go to your profile → Friends → the privacy shortcut (or Settings → Privacy → "Who can see your friends list"). A public friends list is one of the easiest things for an impersonator to copy when building a fake version of you.
+      </div>
+      <div class="reflection" data-reflection-id="fp-4">
+        <textarea placeholder="Is it public? Would you change it now that you've looked?"></textarea>
+        <div class="reflection-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="checklist-item" data-check-id="fp-5">
+    <input type="checkbox" id="fp-check-5">
+    <div class="checklist-content">
+      <label for="fp-check-5" class="checklist-title"><span class="checklist-num">05</span>Check your off-platform activity</label>
+      <div class="checklist-body">
+        Facebook Settings → Accounts Center → "Your information and permissions" → Off-Facebook activity. This is the list of apps and websites that reported your activity back to Facebook — often ones you never logged into with Facebook at all.
+      </div>
+      <div class="reflection" data-reflection-id="fp-5">
+        <textarea placeholder="How many businesses showed up? Do you recognize all of them?"></textarea>
+        <div class="reflection-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="checklist-item" data-check-id="fp-6">
+    <input type="checkbox" id="fp-check-6">
+    <div class="checklist-content">
+      <label for="fp-check-6" class="checklist-title"><span class="checklist-num">06</span>Check HaveIBeenPwned</label>
+      <div class="checklist-body">
+        Go to haveibeenpwned.com and enter your email. It'll show you every known data breach your email address was caught in — meaning a password of yours has, at some point, been sitting in a leaked database.
+        <br><a href="https://haveibeenpwned.com" target="_blank" rel="noopener">Open HaveIBeenPwned →</a>
+      </div>
+      <div class="reflection" data-reflection-id="fp-6">
+        <textarea placeholder="How many breaches came up? What's the next thing you're going to do — change a password, turn on 2FA?"></textarea>
+        <div class="reflection-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-callout" style="margin-top:40px;">
+    <span class="icon" aria-hidden="true">→</span>
+    <div style="flex:1;">
+      <div class="label">Next</div>
+      <div class="title">Back to Module 3: Identity Online</div>
+      <div class="desc">Once you've run all six, head back to the module to see how these results connect to catfishing, synthetic personas, and the identity being built for you without your input.</div>
+    </div>
+    <a href="../modules/03-identity.html" class="btn">Continue →</a>
+  </div>
+</div>
+
+<script src="../assets/course.js?v=3"></script>
+<script>
+function updateFootprintProgress() {
+  const items = document.querySelectorAll('.checklist-item[data-check-id]');
+  const done = document.querySelectorAll('.checklist-item[data-check-id].done').length;
+  const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+  document.getElementById('fp-progress-fill').style.width = pct + '%';
+  document.getElementById('fp-progress-label').textContent = `${done} / ${items.length} steps done`;
+}
+document.addEventListener('DOMContentLoaded', updateFootprintProgress);
+document.addEventListener('di:checklist-change', updateFootprintProgress);
+</script>
+</body>
+</html>

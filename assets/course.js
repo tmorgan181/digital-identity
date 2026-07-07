@@ -220,6 +220,36 @@ function initReflections() {
   });
 }
 
+// ─── CHECKLISTS (guided tool step trackers) ────────────
+// <div class="checklist-item" data-check-id="unique-key">
+//   <input type="checkbox">
+//   <div class="checklist-content">...</div>
+// </div>
+// Dispatches 'di:checklist-change' on document so a page can update its
+// own progress bar without course.js needing to know about it.
+
+function initChecklists() {
+  document.querySelectorAll('.checklist-item[data-check-id]').forEach(item => {
+    const key = 'di_check_' + item.dataset.checkId;
+    const checkbox = item.querySelector('input[type="checkbox"]');
+    if (!checkbox) return;
+    if (localStorage.getItem(key) === '1') {
+      checkbox.checked = true;
+      item.classList.add('done');
+    }
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) {
+        localStorage.setItem(key, '1');
+        item.classList.add('done');
+      } else {
+        localStorage.removeItem(key);
+        item.classList.remove('done');
+      }
+      document.dispatchEvent(new CustomEvent('di:checklist-change'));
+    });
+  });
+}
+
 // ─── SCENARIO / MULTIPLE CHOICE ────────────────────────
 // <div class="scenario" data-scenario>
 //   <div class="scenario-text">...</div>
@@ -389,5 +419,6 @@ function renderSettingsWidget() {
 document.addEventListener('DOMContentLoaded', () => {
   initReflections();
   initScenarios();
+  initChecklists();
   renderSettingsWidget();
 });
