@@ -1,4 +1,4 @@
-// Digital Identity — shared course logic
+// Digital Literacy — shared course logic
 // Progress persists in localStorage only. Nothing here talks to a network.
 
 const MODULES = [
@@ -132,7 +132,7 @@ function renderSidebar(activeId) {
   ).join('');
 
   mount.innerHTML = `
-    <div class="sidebar-brand"><a href="${ROOT}index.html">Digital Identity</a></div>
+    <div class="sidebar-brand"><a href="${ROOT}index.html">Digital Literacy</a></div>
     <div class="sidebar-sub">Self-paced literacy course</div>
     <div class="sidebar-progress">${done} / ${MODULES.length} MODULES DONE</div>
     <div class="sidebar-progress-track"><div class="sidebar-progress-fill" style="width:${pct}%"></div></div>

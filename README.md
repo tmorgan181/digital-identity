@@ -1,4 +1,4 @@
-# Digital Identity
+# Digital Literacy
 
 A self-paced, ten-module course on internet safety, data awareness, and digital manipulation. Vanilla HTML/CSS/JS, no build step, no framework, no server required beyond something to serve static files.
 
