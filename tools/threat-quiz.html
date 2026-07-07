@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Threat Level Quiz — Digital Identity</title>
+<script>(function(){try{var t=localStorage.getItem('di_theme_v1');var m=localStorage.getItem('di_mode_v1');var fx=localStorage.getItem('di_effects_v1');if(t)document.documentElement.setAttribute('data-theme',t);if(m)document.documentElement.setAttribute('data-mode',m);if(fx)document.documentElement.setAttribute('data-effects',fx);}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .quiz-back { font-family: var(--font-mono); font-size: 12px; color: var(--muted); display: block; margin-bottom: 32px; }
+  .quiz-option { display: block; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); padding: 16px 20px; border-radius: 4px; font-size: 15px; font-family: var(--font-sans);
+    cursor: pointer; margin-bottom: 10px; transition: border-color .15s, background .15s; }
+  .quiz-option:hover { border-color: var(--accent); background: rgba(168,184,138,0.06); }
+  .urgent-banner { background: rgba(201,123,106,0.1); border: 1px solid rgba(201,123,106,0.35); border-radius: 4px;
+    padding: 18px 22px; margin-bottom: 24px; font-size: 14px; line-height: 1.6; }
+  .urgent-banner strong { color: var(--danger); }
+</style>
+</head>
+<body>
+
+<script>window.SITE_ROOT = '../';</script>
+
+<div class="quiz-shell">
+  <a href="../index.html" class="quiz-back">← Digital Identity</a>
+  <div id="quiz-mount"></div>
+</div>
+
+<script src="../assets/course.js?v=3"></script>
+<script>
+const QUESTIONS = [
+  {
+    text: "Right now — is anyone online pressuring you for money, gift cards, explicit images, or secrecy about your conversation?",
+    options: [
+      { label: "Yes, this is actively happening", tag: "urgent" },
+      { label: "It happened before, not currently", tag: "manipulation" },
+      { label: "No", tag: null },
+    ]
+  },
+  {
+    text: "Have you ever talked to someone online whose real identity you couldn't actually verify — a match, a new friend, a stranger who found you first?",
+    options: [
+      { label: "Yes, and something felt off", tag: "identity" },
+      { label: "Yes, but it seemed fine", tag: "identity-lite" },
+      { label: "Not that I know of", tag: null },
+    ]
+  },
+  {
+    text: "Do you know what your phone and the apps on it actually know about you — location history, ad profile, who's bought your data?",
+    options: [
+      { label: "No idea, never checked", tag: "data" },
+      { label: "Some idea, never looked closely", tag: "data-lite" },
+      { label: "Yes, I've checked", tag: null },
+    ]
+  },
+  {
+    text: "Have you seen a video, photo, or voice message recently and genuinely wondered if it was AI-generated?",
+    options: [
+      { label: "Yes, more than once", tag: "ai" },
+      { label: "Once or twice", tag: "ai-lite" },
+      { label: "Never thought about it", tag: "ai" },
+    ]
+  },
+  {
+    text: "Do you spend time in an online community — a forum, server, or group chat — where the tone has gotten more extreme, hostile, or all-consuming over time?",
+    options: [
+      { label: "Yes", tag: "communities" },
+      { label: "Not sure", tag: "communities-lite" },
+      { label: "No", tag: null },
+    ]
+  },
+];
+
+const ROUTES = {
+  urgent: {
+    module: MODULES[4], // Scams — 05
+    urgent: true,
+    title: "Start with Scams and Financial Fraud — now.",
+    desc: "If someone is actively pressuring you for money, images, or secrecy, that pressure is the tactic, not a reason to comply. Module 5 walks through exactly what to do in the next hour, including who to contact and why paying or complying almost never ends it."
+  },
+  manipulation: {
+    module: MODULES[3],
+    title: "Start with Manipulation Tactics.",
+    desc: "You've already been on the receiving end of a script. Module 4 breaks down exactly how these work — urgency, secrecy, the gradual ask — so you can spot it faster next time and understand what happened without shame."
+  },
+  identity: {
+    module: MODULES[2],
+    title: "Start with Identity Online.",
+    desc: "Something felt off because your instincts were picking up on something real. Module 3 covers the full catfishing spectrum and gives you a reverse-image-search lab to verify who you're actually talking to."
+  },
+  'identity-lite': {
+    module: MODULES[2],
+    title: "Start with Identity Online.",
+    desc: "Most people have talked to someone online they couldn't fully verify. Module 3 gives you the tools to check — quickly, quietly, without confrontation."
+  },
+  data: {
+    module: MODULES[8],
+    title: "Start with Your Data, Your Rights.",
+    desc: "You're not alone — almost nobody has looked. Module 9 shows you exactly what's been collected, who's selling it, and what you can actually do to claw some of it back."
+  },
+  'data-lite': {
+    module: MODULES[8],
+    title: "Start with Your Data, Your Rights.",
+    desc: "You've got a rough sense. Module 9 turns that into specifics — plus a tool that reads your own Facebook export line by line."
+  },
+  ai: {
+    module: MODULES[5],
+    title: "Start with AI — The New Terrain.",
+    desc: "That instinct is worth trusting more, not less. Module 6 covers deepfakes, voice cloning, and what verification looks like now that seeing isn't believing."
+  },
+  'ai-lite': {
+    module: MODULES[5],
+    title: "Start with AI — The New Terrain.",
+    desc: "The gap between real and generated is closing fast. Module 6 gets you ahead of it before it matters more than it does today."
+  },
+  communities: {
+    module: MODULES[6],
+    title: "Start with Online Communities and Radicalization.",
+    desc: "Tone shifts in a community rarely reverse on their own. Module 7 covers how this happens to ordinary people and what the early off-ramps look like."
+  },
+  'communities-lite': {
+    module: MODULES[6],
+    title: "Start with Online Communities and Radicalization.",
+    desc: "Worth a closer look before it's obvious. Module 7 covers the pipeline mechanics and the early signs."
+  },
+  baseline: {
+    module: MODULES[0],
+    title: "Start with How the Internet Actually Works.",
+    desc: "Nothing here is flashing red right now — good. This module builds the foundation everything else in the course stands on: who owns what you post, and why 'free' always has a price."
+  }
+};
+
+let current = 0;
+const answers = [];
+
+function render() {
+  const mount = document.getElementById('quiz-mount');
+  if (current >= QUESTIONS.length) {
+    return renderResult();
+  }
+  const q = QUESTIONS[current];
+  mount.innerHTML = `
+    <div class="quiz-progress">QUESTION ${current + 1} OF ${QUESTIONS.length}</div>
+    <div class="quiz-question">${q.text}</div>
+    <div id="quiz-options"></div>
+  `;
+  const optsEl = document.getElementById('quiz-options');
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.textContent = opt.label;
+    btn.addEventListener('click', () => {
+      answers.push(opt.tag);
+      current++;
+      render();
+    });
+    optsEl.appendChild(btn);
+  });
+}
+
+function renderResult() {
+  const priority = ['urgent', 'manipulation', 'identity', 'identity-lite', 'data', 'ai', 'communities', 'communities-lite', 'ai-lite', 'data-lite'];
+  let route = null;
+  for (const tag of priority) {
+    if (answers.includes(tag)) { route = ROUTES[tag]; break; }
+  }
+  if (!route) route = ROUTES.baseline;
+
+  const mount = document.getElementById('quiz-mount');
+  mount.innerHTML = `
+    ${route.urgent ? `<div class="urgent-banner"><strong>If you're in immediate danger or being extorted right now:</strong> stop responding, don't pay, don't send anything further, and don't delete the evidence. Module 5 covers exactly what to do next.</div>` : ''}
+    <div class="quiz-result-title">${route.title}</div>
+    <p class="quiz-result-desc">${route.desc}</p>
+    <a href="../modules/${route.module.file}" class="btn">Go to Module ${route.module.id} →</a>
+    <a href="../index.html" class="btn btn-ghost" style="margin-left:10px;">See all modules</a>
+  `;
+}
+
+render();
+</script>
+
+</body>
+</html>

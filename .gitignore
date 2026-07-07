@@ -1,0 +1,6 @@
+# Personal data exports — never commit real personal data
+/data/
+
+# OS cruft
+.DS_Store
+Thumbs.db

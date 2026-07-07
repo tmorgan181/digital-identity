@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Identity — Internet Literacy Course</title>
+<script>(function(){try{var t=localStorage.getItem('di_theme_v1');var m=localStorage.getItem('di_mode_v1');var fx=localStorage.getItem('di_effects_v1');if(t)document.documentElement.setAttribute('data-theme',t);if(m)document.documentElement.setAttribute('data-mode',m);if(fx)document.documentElement.setAttribute('data-effects',fx);}catch(e){}})();</script>
+<link rel="stylesheet" href="assets/style.css?v=3">
+</head>
+<body>
+
+<script>window.SITE_ROOT = '';</script>
+
+<div class="home-hero">
+  <h1>Digital Identity</h1>
+  <p class="lede">A course for people who already live online and never got a manual.</p>
+  <p class="sub">Ten modules. No badges, no points, no grade. Just what's actually happening underneath the apps you use every day — who's watching, who's paying, who's lying, and what you can do about all three. Work through it in order or jump around. Progress is saved on this device only.</p>
+  <div class="home-progress-bar">
+    <div class="home-progress-track"><div class="home-progress-fill" id="home-progress-fill" style="width:0%"></div></div>
+    <div class="home-progress-label" id="home-progress-label">0 / 10 modules done</div>
+  </div>
+  <p class="sub" style="margin-top:20px;">
+    Not sure where to start? <a href="tools/threat-quiz.html">Take the 5-question threat quiz →</a>
+  </p>
+</div>
+
+<div class="module-grid" id="module-grid"></div>
+
+<script src="assets/course.js?v=3"></script>
+<script>
+function renderHome() {
+  const progress = getProgress();
+  const done = completedCount();
+  const pct = Math.round((done / MODULES.length) * 100);
+  document.getElementById('home-progress-fill').style.width = pct + '%';
+  document.getElementById('home-progress-label').textContent = `${done} / ${MODULES.length} modules done`;
+
+  document.getElementById('module-grid').innerHTML = MODULES.map(m => {
+    const isDone = !!progress[m.id];
+    return `<a class="module-card ${isDone ? 'done' : ''}" href="modules/${m.file}">
+      <div class="module-card-top">
+        <div class="module-card-top-left">
+          ${moduleIconBadge(m.id, 36)}
+          <span class="module-card-num">MODULE ${m.id}</span>
+        </div>
+        ${isDone ? '<span class="module-card-done">✓ DONE</span>' : ''}
+      </div>
+      <div class="module-card-title">${m.title}</div>
+      <div class="module-card-hook">${m.hook}</div>
+    </a>`;
+  }).join('');
+}
+renderHome();
+</script>
+
+</body>
+</html>
