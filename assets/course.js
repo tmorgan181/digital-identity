@@ -136,12 +136,21 @@ function renderSidebar(activeId) {
     <div class="sidebar-sub">Self-paced literacy course</div>
     <div class="sidebar-progress">${done} / ${MODULES.length} MODULES DONE</div>
     <div class="sidebar-progress-track"><div class="sidebar-progress-fill" style="width:${pct}%"></div></div>
-    <ul class="sidebar-nav">${navItems}</ul>
-    <div class="sidebar-tools">
-      <div class="sidebar-tools-label">Tools</div>
-      ${toolItems}
+    <button type="button" class="sidebar-nav-toggle" id="sidebar-nav-toggle">Modules &amp; tools</button>
+    <div class="sidebar-collapsible" id="sidebar-collapsible">
+      <ul class="sidebar-nav">${navItems}</ul>
+      <div class="sidebar-tools">
+        <div class="sidebar-tools-label">Tools</div>
+        ${toolItems}
+      </div>
     </div>
   `;
+
+  const toggleBtn = document.getElementById('sidebar-nav-toggle');
+  const collapsible = document.getElementById('sidebar-collapsible');
+  if (toggleBtn && collapsible) {
+    toggleBtn.addEventListener('click', () => collapsible.classList.toggle('open'));
+  }
 }
 
 // ─── MODULE HEADER (icon badge + eyebrow) ──────────────
@@ -340,9 +349,9 @@ function setEffects(id) {
 }
 
 function resetAllProgress() {
-  if (!window.confirm('Reset all module progress and saved reflections on this device? This can\'t be undone.')) return;
+  if (!window.confirm('Reset all module progress, checklist steps, and saved reflections on this device? This can\'t be undone.')) return;
   Object.keys(localStorage)
-    .filter(k => k === PROGRESS_KEY || k.startsWith(REFLECTION_KEY_PREFIX))
+    .filter(k => k === PROGRESS_KEY || k.startsWith(REFLECTION_KEY_PREFIX) || k.startsWith('di_check_'))
     .forEach(k => localStorage.removeItem(k));
   location.reload();
 }

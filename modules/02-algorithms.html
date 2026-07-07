@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 2 — Algorithms and Attention</title>
+<script>(function(){try{var t=localStorage.getItem('di_theme_v1');var m=localStorage.getItem('di_mode_v1');var fx=localStorage.getItem('di_effects_v1');if(t)document.documentElement.setAttribute('data-theme',t);if(m)document.documentElement.setAttribute('data-mode',m);if(fx)document.documentElement.setAttribute('data-effects',fx);}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css?v=5">
+</head>
+<body>
+
+<script>window.SITE_ROOT = '../';</script>
+
+<div class="course-shell">
+  <aside class="sidebar" id="sidebar-mount"></aside>
+
+  <main class="content">
+    <div class="module-header-row" id="module-header-row"></div>
+    <h1 class="module-hook">Your feed isn't showing you the world. It's showing you whatever keeps your thumb still.</h1>
+
+    <p>Nobody at these companies sat down and decided to show you calm, accurate, complete information. They built a system with one job: predict what keeps you looking, and show you more of it. Everything else — what's true, what's kind, what's actually useful to you — is downstream of that one job, if it factors in at all.</p>
+
+    <h2>The recommendation engine's actual goal</h2>
+
+    <p>A recommendation engine watches everything: what you stop scrolling for, what you tap, how long you linger, what you rewatch, what makes you type a comment. It builds a prediction model out of that behavior and uses it to answer one question, over and over, several times a second: what's the next thing that keeps this person here?</p>
+
+    <p>"Here" is the operative word. Watch time, session length, and return rate are the metrics that get measured, reported to investors, and optimized against. Accuracy isn't measured. Whether the content made your life better isn't measured. If a completely false, mildly infuriating video keeps you watching forty seconds longer than a calm, accurate one, the system has no mechanism to prefer the accurate one. It only knows which one won on the metric it's tracking.</p>
+
+    <h2>Filter bubbles are a side effect, not a plot</h2>
+
+    <p>Personalization means two people who search the exact same term, on the exact same day, see different results — shaped by their own click history. Nobody at the company is deciding what reality each person deserves to see. But the effect is the same as if someone had: over months, your feed and a friend's feed diverge into different information environments, each reinforcing whatever you already clicked on. Not a conspiracy. A consequence. Still real, still consequential.</p>
+
+    <h2>Why outrage travels farther than accuracy</h2>
+
+    <p>Content that provokes a strong reaction — especially anger or moral outrage — reliably generates more replies, shares, and total watch time than calm, accurate content covering the same topic. The algorithm doesn't know or care whether something is true or fair. It knows engagement numbers. Over enough cycles, it quietly reweights toward whatever produces more of them.</p>
+
+    <div class="box" data-scenario>
+      <div class="box-label">Which one wins</div>
+      <p class="scenario-text">Two posts go up about the same local news story at the same time. Post A is a measured, sourced summary of what happened. Post B is a breathless, slightly exaggerated claim about who's to blame, with a thumbnail of someone's angry face. Which one is a recommendation engine more likely to push to more feeds by the end of the day?</p>
+      <div class="scenario-options">
+        <button class="scenario-option" data-correct="false">Post A, because platforms are designed to prioritize accuracy</button>
+        <button class="scenario-option" data-correct="true">Post B, because it generates more replies, shares, and watch time regardless of accuracy</button>
+        <button class="scenario-option" data-correct="false">They'll get identical reach because the algorithm treats same-topic posts equally</button>
+      </div>
+      <div class="scenario-explain">The system optimizes for engagement signals, not correctness. Anger and exaggeration reliably produce more comments, shares, and rewatches than a measured summary of the same facts — so Post B gets pushed harder, not because anyone decided it was better, but because it scores higher on the only thing being measured.</div>
+    </div>
+
+    <p class="pull">The algorithm isn't lying to you on purpose. It just has no idea what "true" would even mean.</p>
+
+    <h2>Same mechanics, different skin</h2>
+
+    <p>This isn't unique to social feeds. Free-to-play games use the same underlying psychology — a reward that arrives on a variable, unpredictable schedule keeps people engaged longer than a reward that arrives on a fixed one. That's the same principle behind a slot machine, a loot box, and an infinite-scroll feed that never shows you a natural stopping point. The interface is different. The loop is the same: remove friction, remove a clear ending, make the next reward just uncertain enough to be worth one more look.</p>
+
+    <div class="box reflection" data-reflection-id="m2-feed-time">
+      <div class="box-label">Try it</div>
+      <p class="scenario-text">Open an app you use most days. Before you open it, guess how long you'll be on it. Then actually check the time when you close it. Write down both numbers — and the gap.</p>
+      <textarea placeholder="Guessed: ___  Actual: ___  What happened in between?"></textarea>
+      <div class="reflection-status"></div>
+    </div>
+
+    <p>Module 3 picks up on a related thread: the feed you see is built from a version of you the platform assembled without asking — the same extracted identity that gets sold to advertisers. Your attention and your data come from the same pipeline.</p>
+
+    <div id="module-nav-mount" class="module-nav"></div>
+  </main>
+</div>
+
+<script src="../assets/course.js?v=5"></script>
+<script>initModulePage('02');</script>
+</body>
+</html>
